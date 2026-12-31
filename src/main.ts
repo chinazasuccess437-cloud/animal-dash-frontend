@@ -17,13 +17,13 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">AD</span><span>ANIMAL <b>DASH</b></span></a>
+      <a class="brand" href="#"><img class="brand-logo" src="/beastrix-icon.svg" alt="" /><span>BEASTRIX</span></a>
       <span class="online-pill"><i></i> ADVENTURE AWAITS</span>
     </header>
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">THE GREAT WILD RACE</p>
-        <h1>RACE WILD.<br><span>RACE FREE.</span></h1>
+        <h1>RACE BEYOND.<br><span>LIMITS.</span></h1>
         <p class="intro">Pick your animal, hit the trail and dash through worlds packed with surprises.</p>
         <div class="hero-actions">
           <button class="primary" id="play">▶ &nbsp; START RACING</button>
@@ -49,7 +49,7 @@ app.innerHTML = `
       <p class="controls">↑ / SPACE JUMP <span>↓ SLIDE</span> <span>← → CHANGE LANES</span> <span>On mobile: swipe</span></p>
       <p class="game-note" id="game-note">Dodge the obstacles and collect stars. This is your first playable prototype.</p>
     </section>
-    <footer><span>ANIMAL DASH</span><span>Race Wild. Race Free. 🐾</span></footer>
+    <footer><span>BEASTRIX</span><span>Race Wild. Race Free. 🐾</span></footer>
   </main>
   <dialog id="help-dialog"><button class="close" id="close-help">×</button><p class="eyebrow">QUICK GUIDE</p><h2>Ready, set, dash!</h2><p>Use the arrow keys or swipe on the game area. Jump over logs, slide under branches and switch lanes to avoid hazards. Collect stars as you race.</p><button class="primary" id="got-it">GOT IT</button></dialog>
 `;
