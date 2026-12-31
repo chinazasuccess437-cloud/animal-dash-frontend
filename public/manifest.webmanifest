@@ -1,0 +1,10 @@
+{
+  "name": "Animal Dash — Race Wild. Race Free.",
+  "short_name": "Animal Dash",
+  "description": "Choose your animal and race through wild worlds.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b2d",
+  "theme_color": "#101b2d",
+  "icons": []
+}
