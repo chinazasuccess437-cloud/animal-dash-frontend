@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { registerOfflineSupport, loadLocalProfile, saveLocalProfile } from "./offline";
+registerOfflineSupport();
 import { RaceScene } from "./race";
 import "./style.css";
 
@@ -52,7 +54,8 @@ app.innerHTML = `
   <dialog id="help-dialog"><button class="close" id="close-help">×</button><p class="eyebrow">QUICK GUIDE</p><h2>Ready, set, dash!</h2><p>Use the arrow keys or swipe on the game area. Jump over logs, slide under branches and switch lanes to avoid hazards. Collect stars as you race.</p><button class="primary" id="got-it">GOT IT</button></dialog>
 `;
 
-let selected = 0;
+const savedProfile = loadLocalProfile();
+let selected = Math.max(0, animals.findIndex(animal => animal.name === savedProfile?.animal));
 const grid = document.querySelector<HTMLDivElement>("#animal-grid")!;
 const selectedLabel = document.querySelector<HTMLElement>("#selected-label")!;
 function renderAnimals() {
@@ -63,6 +66,7 @@ function renderAnimals() {
     </button>`).join("");
   grid.querySelectorAll<HTMLButtonElement>(".animal-card").forEach(card => card.addEventListener("click", () => {
     selected = Number(card.dataset.index);
+    saveLocalProfile({ displayName: savedProfile?.displayName ?? "Guest Racer", animal: animals[selected].name, playerId: savedProfile?.playerId });
     selectedLabel.textContent = `${animals[selected].name} selected`;
     renderAnimals();
   }));
