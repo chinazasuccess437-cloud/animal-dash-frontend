@@ -1,132 +1,37 @@
 import Phaser from "phaser";
 import { registerOfflineSupport, loadLocalProfile, saveLocalProfile } from "./offline";
-registerOfflineSupport();
 import { RaceScene } from "./race";
 import "./style.css";
+registerOfflineSupport();
 
-const animals = [
-  { name: "Cheetah", emoji: "🐆", speed: "SPEED", color: "#f4a940", stat: "98" },
-  { name: "Rabbit", emoji: "🐇", speed: "AGILITY", color: "#e88a9a", stat: "94" },
-  { name: "Panda", emoji: "🐼", speed: "DEFENCE", color: "#9fb5c8", stat: "91" },
-  { name: "Fox", emoji: "🦊", speed: "BALANCE", color: "#f07843", stat: "93" },
-  { name: "Lion", emoji: "🦁", speed: "POWER", color: "#d9a34e", stat: "96" },
-  { name: "Turtle", emoji: "🐢", speed: "ENDURANCE", color: "#75ad8a", stat: "89" }
+type Animal = { name:string; glyph:string; role:string; speed:number; power:number; color:string };
+const animals:Animal[]=[
+ {name:"Cheetah",glyph:"🐆",role:"SPRINT SPECIALIST",speed:98,power:82,color:"#f3a43b"},
+ {name:"Fox",glyph:"🦊",role:"TRICKSTER",speed:91,power:86,color:"#ed7845"},
+ {name:"Lion",glyph:"🦁",role:"POWER RACER",speed:88,power:98,color:"#d6a34d"},
+ {name:"Rabbit",glyph:"🐇",role:"AGILITY EXPERT",speed:95,power:76,color:"#d88c9a"},
+ {name:"Panda",glyph:"🐼",role:"BALANCED RACER",speed:86,power:90,color:"#a9b8c2"},
+ {name:"Turtle",glyph:"🐢",role:"ENDURANCE",speed:72,power:96,color:"#75b28a"}
 ];
-
-const app = document.querySelector<HTMLDivElement>("#app")!;
-app.innerHTML = `
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#"><img class="brand-logo" src="/beastrix-icon.svg" alt="" /><span>BEASTRIX</span></a>
-      <nav class="main-nav" aria-label="Main navigation"><a class="nav-active" href="#home">HOME</a><a href="#modes">GAME MODES</a><a href="#champions">CHAMPIONS</a></nav>
-      <div class="top-actions"><span class="online-pill"><i></i> SYSTEM ONLINE</span><button class="profile-button" aria-label="Guest profile">GR</button></div>
-    </header>
-
-    <section class="hero" id="home">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> THE ULTIMATE ANIMAL RACING EXPERIENCE</p>
-        <h1>RACE<br/><em>BEYOND</em><br/>LIMITS<span class="title-period">.</span></h1>
-        <p class="intro">Every second counts. Choose your champion, master the track and take your place at the top.</p>
-        <div class="hero-actions">
-          <button class="primary" id="play"><span>▶</span> PLAY NOW</button>
-          <button class="secondary" id="how">HOW TO PLAY <span>↗</span></button>
-        </div>
-        <div class="hero-proof"><span><b>06</b> CHAMPIONS</span><i></i><span><b>06</b> WORLDS</span><i></i><span><b>∞</b> WAYS TO WIN</span></div>
-      </div>
-      <div class="hero-art" aria-label="Featured jungle racing environment">
-        <div class="scene-topline"><span>FEATURED TRACK</span><b>01 / JUNGLE RUN</b></div>
-        <div class="scene-sun"></div><div class="scene-mist mist-a"></div><div class="scene-mist mist-b"></div>
-        <div class="scene-mountain mountain-a"></div><div class="scene-mountain mountain-b"></div>
-        <div class="scene-canopy canopy-a"></div><div class="scene-canopy canopy-b"></div>
-        <div class="scene-track"><div class="track-stripe"></div><div class="track-glow"></div></div>
-        <div class="racer-spotlight"><span class="racer-main">🐆</span><span class="racer-shadow">🦊</span><span class="racer-third">🦁</span></div>
-        <div class="scene-bottom"><div><small>WORLD 01</small><strong>JUNGLE RUN</strong></div><span class="difficulty">DIFFICULTY <b>★★★☆☆</b></span></div>
-      </div>
-      <div class="hero-index">B / 001</div>
-    </section>
-
-    <section class="mode-section" id="modes">
-      <div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR BATTLE</p><h2>ONE GAME. <span>ENDLESS RIVALRIES.</span></h2></div><span class="section-index">GAME MODES / 02</span></div>
-      <div class="mode-grid">
-        <button class="mode-card mode-featured" id="solo-mode"><span class="mode-number">01</span><span class="mode-symbol">⚡</span><span class="mode-copy"><b>QUICK RACE</b><small>Jump straight into the action.</small></span><span class="mode-arrow">↗</span></button>
-        <button class="mode-card" id="championship-mode"><span class="mode-number">02</span><span class="mode-symbol">🏆</span><span class="mode-copy"><b>CHAMPIONSHIP</b><small>Prove you belong at the top.</small></span><span class="mode-arrow">↗</span></button>
-        <button class="mode-card" id="multiplayer-mode"><span class="mode-number">03</span><span class="mode-symbol">◎</span><span class="mode-copy"><b>MULTIPLAYER</b><small>Challenge racers around you.</small></span><span class="mode-arrow">↗</span></button>
-      </div>
-    </section>
-
-    <section class="play-panel" id="play-panel">
-      <div class="section-heading"><div><p class="eyebrow">BUILD YOUR LEGACY</p><h2>SELECT YOUR <span>CHAMPION.</span></h2></div><span class="section-index">ROSTER / 06</span></div>
-      <div class="animal-grid" id="animal-grid"></div>
-      <div class="race-footer"><div><small>YOUR CURRENT CHAMPION</small><strong id="selected-label">CHEETAH SELECTED</strong></div><button class="primary" id="race">ENTER THE RACE <span>→</span></button></div>
-    </section>
-
-    <section class="game-panel hidden" id="game-panel">
-      <div class="game-heading"><div><p class="eyebrow">JUNGLE RUN / LIVE</p><h2>MAKE YOUR MOVE.</h2></div><button class="secondary" id="exit">EXIT RACE ×</button></div>
-      <div id="game-container"></div>
-      <p class="controls">↑ / SPACE JUMP <span>↓ SLIDE</span> <span>← → CHANGE LANES</span> <span>SWIPE ON MOBILE</span></p>
-      <p class="game-note" id="game-note">Dodge obstacles and collect stars. More race modes are coming online.</p>
-    </section>
-    <footer><span>© BEASTRIX</span><span>RACE BEYOND LIMITS.</span><span>BUILT FOR THE BOLD.</span></footer>
-  </main>
-  <dialog id="help-dialog"><button class="close" id="close-help">×</button><p class="eyebrow">RACE CONTROL</p><h2>MASTER THE TRACK.</h2><p>Use the arrow keys or swipe on the game area. Jump over logs, slide under branches and switch lanes to avoid hazards. Collect stars as you race.</p><button class="primary" id="got-it">GOT IT</button></dialog>
-`;
-
-const savedProfile = loadLocalProfile();
-let selected = Math.max(0, animals.findIndex(animal => animal.name === savedProfile?.animal));
-const grid = document.querySelector<HTMLDivElement>("#animal-grid")!;
-const selectedLabel = document.querySelector<HTMLElement>("#selected-label")!;
-function renderAnimals() {
-  grid.innerHTML = animals.map((animal, index) => `
-    <button class="animal-card ${index === selected ? "chosen" : ""}" data-index="${index}" style="--animal-color:${animal.color}">
-      <span class="animal-card-top"><small>RACER 0${index + 1}</small><span>${animal.stat}</span></span>
-      <span class="animal-emoji">${animal.emoji}</span><strong>${animal.name.toUpperCase()}</strong><small class="animal-role">${animal.speed}</small>
-      ${index === selected ? '<span class="selected-check">✓ SELECTED</span>' : '<span class="select-hint">SELECT RACER</span>'}
-    </button>`).join("");
-  grid.querySelectorAll<HTMLButtonElement>(".animal-card").forEach(card => card.addEventListener("click", () => {
-    selected = Number(card.dataset.index);
-    saveLocalProfile({ displayName: savedProfile?.displayName ?? "Guest Racer", animal: animals[selected].name, playerId: savedProfile?.playerId });
-    selectedLabel.textContent = `${animals[selected].name.toUpperCase()} SELECTED`;
-    renderAnimals();
-  }));
-}
-renderAnimals();
-
-let game: Phaser.Game | undefined;
-const openSelection = () => document.querySelector("#play-panel")!.scrollIntoView({ behavior: "smooth" });
-document.querySelector("#play")!.addEventListener("click", openSelection);
-document.querySelector("#solo-mode")!.addEventListener("click", openSelection);
-document.querySelector("#championship-mode")!.addEventListener("click", openSelection);
-document.querySelector("#multiplayer-mode")!.addEventListener("click", () => {
-  document.querySelector("#game-note")!.textContent = "Online multiplayer is not connected yet. Choose Quick Race to play the current prototype.";
-  openSelection();
-});
-document.querySelector("#race")!.addEventListener("click", () => {
-  document.querySelector("#play-panel")!.classList.add("hidden");
-  document.querySelector("#game-panel")!.classList.remove("hidden");
-  if (!game) {
-    game = new Phaser.Game({
-      type: Phaser.AUTO, width: 960, height: 480, parent: "game-container",
-      backgroundColor: "#b9e9d2",
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new RaceScene(animals[selected].emoji)]
-    });
-  } else {
-    game.destroy(true);
-    game = new Phaser.Game({
-      type: Phaser.AUTO, width: 960, height: 480, parent: "game-container",
-      backgroundColor: "#b9e9d2", scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new RaceScene(animals[selected].emoji)]
-    });
-  }
-  document.querySelector("#game-panel")!.scrollIntoView({ behavior: "smooth" });
-});
-document.querySelector("#exit")!.addEventListener("click", () => {
-  game?.destroy(true); game = undefined;
-  document.querySelector("#game-panel")!.classList.add("hidden");
-  document.querySelector("#play-panel")!.classList.remove("hidden");
-  document.querySelector("#play-panel")!.scrollIntoView({ behavior: "smooth" });
-});
-const dialog = document.querySelector<HTMLDialogElement>("#help-dialog")!;
-document.querySelector("#how")!.addEventListener("click", () => dialog.showModal());
-document.querySelector("#close-help")!.addEventListener("click", () => dialog.close());
-document.querySelector("#got-it")!.addEventListener("click", () => dialog.close());
+const app=document.querySelector<HTMLDivElement>("#app")!;
+const profile=loadLocalProfile();
+let selected=Math.max(0,animals.findIndex(a=>a.name===profile?.animal));
+let currentScreen="home";
+let game:Phaser.Game|undefined;
+let coins=2450, gems=120, claimed=false;
+const state={races:0,wins:0,stars:0};
+const animalCard=(a:Animal,i:number)=>`<button class="champion-card ${i===selected?"selected":""}" data-animal="${i}" style="--animal:${a.color}"><span class="champion-rank">CHAMPION 0${i+1}</span><span class="champion-art">${a.glyph}</span><strong>${a.name.toUpperCase()}</strong><small>${a.role}</small><div class="statline"><span>SPD</span><b>${a.speed}</b><i><em style="width:${a.speed}%"></em></i></div><div class="statline"><span>PWR</span><b>${a.power}</b><i><em style="width:${a.power}%"></em></i></div><span class="pick-state">${i===selected?"✓ SELECTED":"CHOOSE CHAMPION"}</span></button>`;
+function header(){return `<header class="topbar"><button class="brand" data-screen="home"><img src="/beastrix-icon.svg" alt=""/><span>BEASTRIX</span></button><nav><button data-screen="races">RACES</button><button data-screen="multiplayer">MULTIPLAYER</button><button data-screen="leaderboard">LEADERBOARD</button></nav><div class="wallet"><span>🟡 ${coins.toLocaleString()}</span><span>💎 ${gems}</span><button class="avatar" data-screen="profile">GR</button></div></header>`}
+function footer(){return `<footer><span>BEASTRIX / RACE BEYOND LIMITS</span><span>BUILT FOR THE BOLD</span></footer>`}
+function home(){return `<section class="home-hero"><div class="home-copy"><p class="eyebrow">THE ULTIMATE ANIMAL RACING EXPERIENCE</p><h1>RACE<br/><i>BEYOND</i><br/>LIMITS<span>.</span></h1><p>Choose your champion. Conquer wild worlds. Make every second count.</p><button class="gold-btn" data-screen="races">ENTER THE RACE <b>↗</b></button><div class="hero-metrics"><span><b>06</b> CHAMPIONS</span><span><b>06</b> WORLDS</span><span><b>∞</b> RIVALRIES</span></div></div><div class="hero-track-art"><div class="art-label"><span>FEATURED WORLD</span><b>01 / JUNGLE RUN</b></div><div class="jungle-sun"></div><div class="jungle-ridge ridge-one"></div><div class="jungle-ridge ridge-two"></div><div class="jungle-trees"></div><div class="hero-road"><i></i><i></i></div><div class="hero-racers"><span>🦁</span><strong>🐆</strong><span>🦊</span></div><div class="art-bottom"><b>JUNGLE RUN</b><span>DIFFICULTY ★★★☆☆</span></div></div></section><section class="six-menu"><div class="section-title"><div><small>YOUR NEXT MOVE</small><h2>CHOOSE YOUR <i>CHALLENGE.</i></h2></div><span>BEASTRIX / GAME HUB</span></div><div class="feature-grid"><button class="feature-tile race-tile" data-screen="races"><span class="tile-no">01 / COMPETE</span><span class="tile-visual">🏁</span><b>RACES</b><small>Take on the track and chase victory.</small><em>ENTER RACES ↗</em></button><button class="feature-tile multi-tile" data-screen="multiplayer"><span class="tile-no">02 / CONNECT</span><span class="tile-visual">⚔</span><b>MULTIPLAYER</b><small>Challenge friends in private rooms.</small><em>FIND RIVALS ↗</em></button><button class="feature-tile board-tile" data-screen="leaderboard"><span class="tile-no">03 / RANK UP</span><span class="tile-visual">🏆</span><b>LEADERBOARD</b><small>See who rules the racing world.</small><em>VIEW RANKINGS ↗</em></button><button class="feature-tile achieve-tile" data-screen="achievements"><span class="tile-no">04 / PROGRESS</span><span class="tile-visual">🎖</span><b>ACHIEVEMENTS</b><small>Earn recognition for every milestone.</small><em>VIEW TROPHIES ↗</em></button><button class="feature-tile shop-tile" data-screen="shop"><span class="tile-no">05 / CUSTOMISE</span><span class="tile-visual">🎒</span><b>SHOP</b><small>Discover looks for your champion.</small><em>VISIT THE SHOP ↗</em></button><button class="feature-tile daily-tile" data-screen="daily"><span class="tile-no">06 / DAILY BONUS</span><span class="tile-visual">🎁</span><b>DAILY REWARDS</b><small>Check in and collect your daily gift.</small><em>COLLECT REWARD ↗</em></button></div></section><section class="champions-strip"><div class="section-title"><div><small>FIND YOUR EDGE</small><h2>MEET THE <i>CHAMPIONS.</i></h2></div><button class="text-btn" data-screen="races">VIEW ALL RACERS ↗</button></div><div class="mini-champions">${animals.slice(0,4).map(a=>`<span>${a.glyph} <b>${a.name}</b></span>`).join("")}</div></section>`}
+function races(){return `<section class="screen-head"><div><small>01 / COMPETITION</small><h1>CHOOSE YOUR <i>RACE.</i></h1><p>Pick a challenge and get ready to hit the track.</p></div><span class="screen-stamp">RACE BEYOND LIMITS</span></section><div class="race-options"><button class="race-option featured-option" data-action="start"><span class="option-art jungle-option">🌴<b>🐆</b></span><span class="option-copy"><small>RECOMMENDED / SOLO</small><strong>QUICK RACE</strong><em>A fast run through the wild. Beat your best distance.</em><b class="option-cta">RACE NOW ↗</b></span></button><button class="race-option" data-action="championship"><span class="option-art snow-option">❄️<b>🦁</b></span><span class="option-copy"><small>PROGRESSION / SERIES</small><strong>CHAMPIONSHIP</strong><em>Compete across a series of tracks and earn trophies.</em><b class="option-cta">VIEW SERIES ↗</b></span></button><button class="race-option" data-action="endless"><span class="option-art island-option">🌊<b>🦊</b></span><span class="option-copy"><small>ENDURANCE / SOLO</small><strong>ENDLESS RUN</strong><em>How far can your champion go?</em><b class="option-cta">START RUN ↗</b></span></button></div><section class="selection-wrap"><div class="section-title"><div><small>YOUR RACING LINE-UP</small><h2>SELECT YOUR <i>CHAMPION.</i></h2></div><span>06 AVAILABLE</span></div><div class="champion-grid">${animals.map(animalCard).join("")}</div><div class="selection-bottom"><span>SELECTED: <b id="selected-name">${animals[selected].name.toUpperCase()}</b></span><button class="gold-btn" data-action="start">CONTINUE TO RACE →</button></div></section>`}
+function multiplayer(){return `<section class="screen-head"><div><small>02 / PLAY TOGETHER</small><h1>RACE YOUR <i>RIVALS.</i></h1><p>Bring your crew together for a private race.</p></div><span class="screen-stamp">2–6 RACERS</span></section><div class="multiplayer-layout"><div class="multi-feature"><span class="multi-emblem">⚔</span><small>PRIVATE ROOM</small><h2>YOUR CREW.<br/><i>YOUR TRACK.</i></h2><p>Create a room and invite up to five other racers using a room code.</p><button class="gold-btn" data-action="create-room">CREATE ROOM ↗</button></div><div class="join-card"><small>GOT AN INVITE?</small><h2>JOIN A RACE.</h2><p>Enter the room code shared by your host.</p><input id="room-code" maxlength="8" placeholder="ENTER ROOM CODE" aria-label="Room code"/><button class="outline-btn" data-action="join-room">JOIN ROOM →</button><div id="room-feedback" class="feedback">Online room services are not connected yet.</div></div></div><div class="coming-note">ONLINE MULTIPLAYER UI PREPARED · REAL-TIME SERVER CONNECTION STILL REQUIRED</div>`}
+function leaderboard(){return `<section class="screen-head"><div><small>03 / THE TOP RACERS</small><h1>CHASE THE <i>CROWN.</i></h1><p>Every race is a chance to climb the rankings.</p></div><span class="screen-stamp">GLOBAL RANKINGS</span></section><div class="leaderboard-panel"><div class="leader-tabs"><button class="active">ALL TIME</button><button>THIS WEEK</button><button>THIS MONTH</button></div><div class="leader-row leader-header"><span>RANK</span><span>RACER</span><span>CHAMPION</span><span>BEST SCORE</span></div>${[["01","WildRunner","🐆 CHEETAH","12,840"],["02","TrackLegend","🦁 LION","11,920"],["03","FoxVelocity","🦊 FOX","10,780"],["04","SnowPanda","🐼 PANDA","9,640"],["05","SwiftHare","🐇 RABBIT","8,910"]].map((r,i)=>`<div class="leader-row"><b class="rank rank-${i+1}">${r[0]}</b><strong>${r[1]}</strong><span>${r[2]}</span><b>${r[3]}</b></div>`).join("")}</div><p class="coming-note">SAMPLE DISPLAY DATA · LIVE GLOBAL RANKINGS REQUIRE VERIFIED SERVER RESULTS</p>`}
+function achievements(){const items=[["🏁","FIRST FINISH","Complete your first race.","UNLOCKED"],["⭐","STAR COLLECTOR","Collect 10 stars in total.","IN PROGRESS"],["⚡","SPEED DEMON","Reach a new distance milestone.","IN PROGRESS"],["🏆","PODIUM FINISH","Finish top of a championship.","LOCKED"],["🌍","WORLD TOUR","Race across every world.","LOCKED"],["🛡","NO FEAR","Avoid every obstacle in a race.","LOCKED"]];return `<section class="screen-head"><div><small>04 / YOUR PROGRESS</small><h1>EARN YOUR <i>LEGACY.</i></h1><p>Every milestone tells a story. Keep pushing.</p></div><span class="screen-stamp">0 / 06 COMPLETE</span></section><div class="achievement-grid">${items.map((x,i)=>`<article class="achievement-card ${i===0?"unlocked":""}"><span class="achievement-icon">${x[0]}</span><div><b>${x[1]}</b><p>${x[2]}</p><small>${x[3]}</small></div><span class="achievement-mark">${i===0?"✓":"◇"}</span></article>`).join("")}</div>`}
+function shop(){return `<section class="screen-head"><div><small>05 / THE BEASTRIX GARAGE</small><h1>MAKE IT <i>YOURS.</i></h1><p>Give your champion a look that stands out.</p></div><span class="screen-stamp">🟡 ${coins.toLocaleString()} COINS</span></section><div class="shop-grid">${[["🕶","SHADOW VISOR","RARE ACCESSORY","650"],["👑","GOLDEN CROWN","EPIC ACCESSORY","1200"],["⚡","VOLT TRAIL","RACE EFFECT","900"],["🧢","TRACK CAP","CLASSIC ACCESSORY","400"]].map((x,i)=>`<article class="shop-item"><div class="shop-art art-${i}">${x[0]}</div><small>${x[2]}</small><b>${x[1]}</b><div class="shop-buy"><span>🟡 ${x[3]}</span><button data-buy="${x[3]}" data-item="${x[1]}">GET ITEM</button></div></article>`).join("")}</div><p class="coming-note">COSMETIC CATALOGUE PREVIEW · OWNERSHIP AND INVENTORY SAVING NOT YET CONNECTED</p>`}
+function daily(){return `<section class="screen-head"><div><small>06 / DAILY BONUS</small><h1>SHOW UP. <i>GET REWARDED.</i></h1><p>A new reason to return to the track every day.</p></div><span class="screen-stamp">DAILY DROP</span></section><div class="daily-layout"><div class="daily-hero"><span class="gift-large">🎁</span><small>YOUR DAILY DROP</small><h2>${claimed?"REWARD COLLECTED!":"TODAY'S REWARD."}</h2><p>${claimed?"Your daily reward has been added to this session.":"Claim today's bonus and add 250 coins to your wallet."}</p><button class="gold-btn" data-action="claim" ${claimed?"disabled":""}>${claimed?"COLLECTED ✓":"CLAIM 250 COINS"}</button></div><div class="calendar-card"><small>DAILY STREAK</small><h2>7 DAYS OF REWARDS</h2><div class="reward-days">${["MON","TUE","WED","THU","FRI","SAT","SUN"].map((d,i)=>`<div class="${i===6?"today":""}"><small>${d}</small><b>${["🟡","⭐","🟡","💎","🟡","🎒","🏆"][i]}</b><em>${i<6?"✓":claimed?"✓":"TODAY"}</em></div>`).join("")}</div><p>Keep your streak alive by checking in each day.</p></div></div>`}
+function profileScreen(){return `<section class="screen-head"><div><small>PLAYER PROFILE</small><h1>RACER <i>IDENTITY.</i></h1><p>Your journey starts here.</p></div></section><div class="profile-card"><span class="profile-emblem">GR</span><div><small>GUEST RACER</small><h2>GUEST RACER</h2><p>CHAMPION: ${animals[selected].name.toUpperCase()}</p><p>Race progress is stored locally on this device.</p></div></div>`}
+function render(){const pages:{[key:string]:()=>string}={home,races,multiplayer,leaderboard,achievements,shop,daily,profile:profileScreen};app.innerHTML=`<main class="shell">${header()}<div class="page-content">${(pages[currentScreen]||home)()}</div>${footer()}</main>`;wire();}
+function wire(){app.querySelectorAll<HTMLElement>("[data-screen]").forEach(el=>el.addEventListener("click",()=>{currentScreen=el.dataset.screen||"home";render();window.scrollTo({top:0,behavior:"smooth"});}));app.querySelectorAll<HTMLElement>("[data-animal]").forEach(el=>el.addEventListener("click",()=>{selected=Number(el.dataset.animal);saveLocalProfile({displayName:profile?.displayName??"Guest Racer",animal:animals[selected].name,playerId:profile?.playerId});render();}));app.querySelectorAll<HTMLElement>('[data-action="start"],[data-action="championship"],[data-action="endless"]').forEach(el=>el.addEventListener("click",()=>startRace()));app.querySelector('[data-action="create-room"]')?.addEventListener("click",()=>{const f=document.querySelector("#room-feedback");if(f)f.textContent="Room creation is awaiting the live multiplayer server connection.";});app.querySelector('[data-action="join-room"]')?.addEventListener("click",()=>{const code=(document.querySelector<HTMLInputElement>("#room-code")?.value||"").trim();const f=document.querySelector("#room-feedback");if(f)f.textContent=code?"Room lookup is awaiting the live multiplayer server connection.":"Enter a room code first.";});app.querySelector('[data-action="claim"]')?.addEventListener("click",()=>{if(!claimed){claimed=true;coins+=250;render();}});app.querySelectorAll<HTMLElement>("[data-buy]").forEach(el=>el.addEventListener("click",()=>{const price=Number(el.dataset.buy);if(coins>=price){coins-=price;el.textContent="ADDED";el.setAttribute("disabled","true");const w=document.querySelector(".wallet span");if(w)w.textContent="🟡 "+coins.toLocaleString();}else el.textContent="NOT ENOUGH";}));}
+function startRace(){app.innerHTML=`<main class="race-shell"><header class="race-top"><button id="race-back">← BACK TO HUB</button><b>BEASTRIX <span>/ JUNGLE RUN</span></b><span>CHAMPION: ${animals[selected].name.toUpperCase()}</span></header><div class="race-stage"><div id="game-container"></div><div class="race-controls"><button data-control="left">←</button><button data-control="jump">JUMP ↑</button><button data-control="slide">SLIDE ↓</button><button data-control="right">→</button></div></div><div class="race-caption"><b>JUNGLE RUN</b><span>SWIPE OR USE THE CONTROLS TO DODGE HAZARDS AND COLLECT STARS.</span></div></main>`;game?.destroy(true);game=new Phaser.Game({type:Phaser.AUTO,width:1100,height:620,parent:"game-container",backgroundColor:"#0b201a",scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[new RaceScene(animals[selected].glyph)]});document.querySelector("#race-back")?.addEventListener("click",()=>{game?.destroy(true);game=undefined;currentScreen="races";render();});app.querySelectorAll<HTMLElement>("[data-control]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.control;window.dispatchEvent(new KeyboardEvent("keydown",{key:key==="left"?"ArrowLeft":key==="right"?"ArrowRight":key==="jump"?"ArrowUp":"ArrowDown"}));}));}
+render();
