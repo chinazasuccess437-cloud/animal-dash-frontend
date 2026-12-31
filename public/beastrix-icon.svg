@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe17a"/><stop offset=".48" stop-color="#ffad36"/><stop offset="1" stop-color="#df4c19"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24354d"/><stop offset="1" stop-color="#080f1d"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#b)"/><rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="url(#g)" stroke-width="12"/>
+<path d="M256 65l29 51 58-18-12 57 49 35-56 23-2 59-66-30-66 30-2-59-56-23 49-35-12-57 58 18z" fill="url(#g)" stroke="#fff0b0" stroke-width="5"/>
+<path d="M150 183l-33 68 56-15 23 52 31-83zm212 0l33 68-56-15-23 52-31-83z" fill="#ffcf62"/>
+<path d="M150 310c0-28 23-50 51-50h112c34 0 57 24 57 55 0 21-11 38-30 47 27 9 42 29 42 56 0 40-31 65-75 65H150zm69 56v51h77c15 0 24-9 24-25 0-17-10-26-26-26zm0-57v48h66c15 0 24-9 24-24s-9-24-24-24z" fill="#fff" stroke="#f9a82d" stroke-width="8" stroke-linejoin="round"/>
+<path d="M80 451l34-34 18 23 33-50M432 451l-34-34-18 23-33-50" fill="none" stroke="#ffad36" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
