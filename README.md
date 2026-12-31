@@ -1,6 +1,6 @@
-# Animal Dash — Frontend
+# BEASTRIX — Frontend
 
-**Animal Dash** is an all-ages animal racing game concept built around colourful worlds, expressive animal racers and exciting competitions. The experience is designed for both quick, accessible play and deeper racing challenges.
+**BEASTRIX** is an all-ages animal racing game concept built around colourful worlds, expressive animal racers and exciting competitions. The experience is designed for both quick, accessible play and deeper racing challenges.
 
 ## Game experience
 
@@ -21,7 +21,7 @@ Players will steer their chosen animal through lively tracks, dodge obstacles an
 - **Game engine:** Phaser
 - **Language:** TypeScript
 - **Realtime multiplayer:** Socket.IO client
-- **Backend:** Animal Dash Backend
+- **Backend:** BEASTRIX Backend
 - **Database:** TiDB, accessed through the backend
 - **Offline support:** Local game assets and locally stored progress, with appropriate synchronisation when connectivity returns
 
@@ -31,7 +31,7 @@ This repository contains the player-facing game: menus, animal selection, world 
 
 The backend is maintained separately:
 
-[Animal Dash Backend](https://github.com/chinazasuccess437-cloud/animal-dash-backend)
+[BEASTRIX Backend](https://github.com/chinazasuccess437-cloud/animal-dash-backend)
 
 ## Development status
 
@@ -45,4 +45,4 @@ This README describes the intended product and architecture. Features are planne
 - Offline play remains available without an internet connection.
 - Fair competition, reliable race results and a welcoming experience for all players.
 
-**Animal Dash — Race Wild. Race Free.** 🏁
+**BEASTRIX — Race Beyond Limits.** 🏁
