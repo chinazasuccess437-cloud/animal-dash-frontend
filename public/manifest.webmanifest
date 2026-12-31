@@ -1,10 +1,10 @@
 {
-  "name": "Animal Dash — Race Wild. Race Free.",
-  "short_name": "Animal Dash",
+  "name": "BEASTRIX — Race Beyond Limits",
+  "short_name": "BEASTRIX",
   "description": "Choose your animal and race through wild worlds.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#101b2d",
   "theme_color": "#101b2d",
-  "icons": []
+  "icons": [{ "src": "/beastrix-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
